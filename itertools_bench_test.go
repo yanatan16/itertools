@@ -66,3 +66,12 @@ func BenchmarkNoReduce(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkPermutations(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		input := Int32(1, 2, 3, 4, 5, 6)
+		for _ = range Permutations(input, 3) {
+
+		}
+	}
+}
