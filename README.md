@@ -45,6 +45,10 @@ Full documentation is available on [godoc](http://godoc.org/github.com/yanatan16
 - `FilterFalse(predicate, iter)` - Filter out elements when `predicate(el) == true`
 - `Slice(iter, start[, stop[, step]])` - Drop elements until the start (0-based index). Stop upon stop (exclusive) unless not given. Step is 1 unless given.
 
+## Combinatoric Iterator Modifiers
+
+- `Combinations(iter, r)` - Returns r length subsequences of the input iterator
+
 ## More Iterator Modifiers
 
 - `Map(mapper func(interface{}) interface{}, iter)` - Map each element to `mapper(el)`
