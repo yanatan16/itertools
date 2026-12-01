@@ -3,6 +3,7 @@ package itertools
 import (
 	"testing"
 	"reflect"
+	"sync"
 )
 
 // Test iterators for element equality. Allow it1 to be longer than it2
@@ -164,3 +165,29 @@ func TestTee(t *testing.T) {
 	}
 }
 
+// Consume all the tees concurrently; each must still see every element once, in order
+func TestTeeConcurrent(t *testing.T) {
+	const n, k = 10000, 4
+	els := make([]interface{}, n)
+	for i := range els {
+		els[i] = i
+	}
+
+	its := Tee(New(els...), k)
+	lists := make([][]interface{}, k)
+	var wg sync.WaitGroup
+	for i, it := range its {
+		wg.Add(1)
+		go func (i int, it Iter) {
+			defer wg.Done()
+			lists[i] = List(it)
+		}(i, it)
+	}
+	wg.Wait()
+
+	for i, list := range lists {
+		if !reflect.DeepEqual(list, els) {
+			t.Errorf("Tee %d got %d elements, want %d in order", i, len(list), n)
+		}
+	}
+}
