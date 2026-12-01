@@ -410,25 +410,25 @@ func Tee(it Iter, n int) []Iter {
 
 	mutex := new(sync.Mutex)
 
+	// Every access to deques must hold mutex: the goroutine that pulls a new
+	// value from it appends to all the other goroutines' deques.
 	gen := func(myiter Iter, i int) {
 		for {
+			mutex.Lock()
 			if len(deques[i]) == 0 {
-				mutex.Lock()
-				if len(deques[i]) == 0 {
-					if newval, ok := <- it; ok {
-						for i, d := range deques {
-							deques[i] = append(d, newval)
-						}
-					} else {
-						mutex.Unlock()
-						close(myiter)
-						break
+				if newval, ok := <- it; ok {
+					for j, d := range deques {
+						deques[j] = append(d, newval)
 					}
+				} else {
+					mutex.Unlock()
+					close(myiter)
+					return
 				}
-				mutex.Unlock()
 			}
 			var popped interface{}
 			popped, deques[i] = deques[i][0], deques[i][1:]
+			mutex.Unlock()
 			myiter <- popped
 		}
 	}
